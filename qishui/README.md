@@ -46,6 +46,7 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 
 ## 变更记录
 
+- 23:12 新抓包证实激励流程自己会再调一次 dsp（间隔 2~3s），改用时序判断：只清 5 分钟内第一次调用
 - 22:41 撤回脚本方案，回到 10 条稳定版（有开屏 + 能领）
 - 22:38 脚本版失败：有开屏 + 点不开（`$done({})` 疑似清空了激励接口响应体）
 - 22:36 dsp 分流改用脚本（`qishui.js`），按开屏特征 + 激励时间窗判断
