@@ -36,7 +36,9 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 
 ## 变更记录
 
+- 22:36 dsp 分流改用脚本（`qishui.js`）：命中开屏特征且距激励入口 >60s 才清空，否则放行
 - 22:26 版本号挂到 `hostname` 末尾（`v20261202-2226.qxv.com`），便于在 MITM 列表核对是否更新
+- 22:31 确认 dsp 是开屏/激励共用位：清空即两边一起失效
 - 22:25 试拦 dsp 开屏：`.ad_launch_list = []`（不用 reject，保持 JSON 合法），其余不变
 - 22:14 撤回开屏复测，回到 10 条可用版
 - 22:10 复测开屏（仅 splash 两条）→ 失败：开屏仍在、领时长失效
