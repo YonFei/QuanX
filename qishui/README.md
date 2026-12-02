@@ -18,7 +18,7 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 | --- | --- |
 | 播放页 / 商城 / 搜索广告 | ✅ 已拦 |
 | 我的页「免费听时长」 | ✅ 可用（关键是放行 `/luna/ads/config`） |
-| 开屏广告 | ❌ 放弃：与激励广告共用展示状态，拦了「免费听时长」点击无反应 |
+| 开屏广告 | 🟡 22:25 试拦 `ads/dsp`（清 `ad_launch_list`，保持 JSON 合法）；splash 两条已确认会打断激励，不再用 |
 | 底部「福利」Tab | ❌ 放弃：tab 列表在 `conf.qishui.com`，该域一进 MITM 全 App 网络错误 |
 | 跳过激励视频 | ❌ 不可行：门槛是广告服务端签在 `time_token` 里的 `nbf`，改不动 |
 
@@ -36,4 +36,9 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 
 ## 变更记录
 
-- 2026-12-02 按抓包校正规则，精简到 10 条
+- 22:25 试拦 dsp 开屏：`.ad_launch_list = []`（不用 reject，保持 JSON 合法），其余不变
+- 22:14 撤回开屏复测，回到 10 条可用版
+- 22:10 复测开屏（仅 splash 两条）→ 失败：开屏仍在、领时长失效
+- 22:07 conf 精简到 10 条规则
+- 21:46 确认 `/luna/ads` 前缀误杀 `ads/config`，加锚点修复「免费听时长」
+- 18:20 回滚 MITM 新增域名（`conf.qishui.com` 一进就全 App 网络错误）
