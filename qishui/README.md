@@ -19,7 +19,8 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 | --- | --- | --- |
 | 恢复「我的」页「免费听时长」 | ✅ 已定位原因 | `/luna/ads/config` 被上游 `/luna/ads` 前缀误杀，该接口返回 `reward_config`（30分钟/30分钟/1天畅听） |
 | 去掉底部「福利」Tab | ✅ 已定位开关 | `conf.qishui.com/service/settings/v3/` → `video_live_tab_config.tabs` 里的 `commerce` |
-| 看视频「直接跳过」 | 🟡 验证中 | 真实广告的 `nbf` 签名改不动；改试「挡掉第三方填充 → 走自建备用素材」这条路 |
+| 开屏广告 | ✅ 已处理 | `splash/launch/retrieve` 的 `launches[]`，清空即可，不用牺牲 `reward_config` |
+| 看视频「直接跳过」 | ⛔ 已搁置 | 真实广告的 `nbf` 签名改不动；备用素材这条路要用 `ad.zijieapi.com`，一进 MITM 全 App 崩 |
 
 ## 一、免费听时长为什么用不了
 
