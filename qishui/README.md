@@ -18,7 +18,7 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 | --- | --- |
 | 播放页 / 商城 / 搜索广告 | ✅ 已拦 |
 | 我的页「免费听时长」 | ✅ 可用（关键是放行 `/luna/ads/config`） |
-| 开屏广告 | 🟡 22:25 试拦 `ads/dsp`（清 `ad_launch_list`，保持 JSON 合法）；splash 两条已确认会打断激励，不再用 |
+| 开屏广告 | ❌ 无解：开屏与激励共用 `/luna/ads/dsp` 广告位，拦掉开屏则「免费听时长」点不开，已放弃 |
 | 底部「福利」Tab | ❌ 放弃：tab 列表在 `conf.qishui.com`，该域一进 MITM 全 App 网络错误 |
 | 跳过激励视频 | ❌ 不可行：门槛是广告服务端签在 `time_token` 里的 `nbf`，改不动 |
 
@@ -34,10 +34,22 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 3. **`/luna/me` 里的 `reward_ad_banner` 在 21.9.0 不存在**。上游那条 `del()` 一直是空操作，
    真正的入口是 `me_tab_banners.banner_list=["reward_ad"]` 和 `me_tab_banners.ads_banner`。
 
+## 如果想要「无开屏」而不是「能领时长」
+
+两者互斥，只能单选。换到无开屏版：在 conf 的广告段加一行
+
+```
+^https:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,3}\/luna\/ads\/dsp\/retrieve url jsonjq-response-body '.ad_launch_list = []'
+```
+
+代价：「我的 → 免费听时长」点击无反应，VIP 歌曲听不了。
+
 ## 变更记录
 
-- 22:36 dsp 分流改用脚本（`qishui.js`）：命中开屏特征且距激励入口 >60s 才清空，否则放行
-- 22:26 版本号挂到 `hostname` 末尾（`v20261202-2226.qxv.com`），便于在 MITM 列表核对是否更新
+- 22:41 撤回脚本方案，回到 10 条稳定版（有开屏 + 能领）
+- 22:38 脚本版失败：有开屏 + 点不开（`$done({})` 疑似清空了激励接口响应体）
+- 22:36 dsp 分流改用脚本（`qishui.js`），按开屏特征 + 激励时间窗判断
+- 22:26 版本号挂到 `hostname` 末尾，便于在 MITM 列表核对是否更新
 - 22:31 确认 dsp 是开屏/激励共用位：清空即两边一起失效
 - 22:25 试拦 dsp 开屏：`.ad_launch_list = []`（不用 reject，保持 JSON 合法），其余不变
 - 22:14 撤回开屏复测，回到 10 条可用版
