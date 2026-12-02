@@ -17,8 +17,8 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 | 目标 | 结果 |
 | --- | --- |
 | 播放页 / 商城 / 搜索广告 | ✅ 已拦 |
-| 我的页「免费听时长」 | ✅ 可用（关键是放行 `/luna/ads/config`） |
-| 开屏广告 | ❌ 无解：开屏与激励共用 `/luna/ads/dsp` 广告位，拦掉开屏则「免费听时长」点不开，已放弃 |
+| 我的页「免费听时长」 | ⛔ 当前版本不可用（换来开屏关闭）；把 dsp 那一行注释掉即可恢复 |
+| 开屏广告 | ✅ 已关闭（清空 `dsp` 的 `ad_launch_list`）；代价是上面这条领取功能 |
 | 底部「福利」Tab | ❌ 放弃：tab 列表在 `conf.qishui.com`，该域一进 MITM 全 App 网络错误 |
 | 跳过激励视频 | ❌ 不可行：门槛是广告服务端签在 `time_token` 里的 `nbf`，改不动 |
 
@@ -34,15 +34,15 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 3. **`/luna/me` 里的 `reward_ad_banner` 在 21.9.0 不存在**。上游那条 `del()` 一直是空操作，
    真正的入口是 `me_tab_banners.banner_list=["reward_ad"]` 和 `me_tab_banners.ads_banner`。
 
-## 如果想要「无开屏」而不是「能领时长」
+## 两个版本互斥，按需切换
 
-两者互斥，只能单选。换到无开屏版：在 conf 的广告段加一行
+**当前 = 关开屏版**（默认）。想换成“有开屏但能领时长”，把 conf 里这一行前面加 `;` 注释掉：
 
 ```
 ^https:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,3}\/luna\/ads\/dsp\/retrieve url jsonjq-response-body '.ad_launch_list = []'
 ```
 
-代价：「我的 → 免费听时长」点击无反应，VIP 歌曲听不了。
+反过来想再关开屏，去掉 `;` 就行。两种状态都验证过，不会把 App 搞挂。
 
 ## 变更记录
 
