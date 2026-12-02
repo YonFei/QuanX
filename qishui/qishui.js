@@ -1,40 +1,38 @@
 /*
- * 汽水音乐 · dsp 广告位分流（2026-12-02 22:36 版）
+ * 汽水音乐 · dsp 广告位分流
+ * 2026-12-02 23:12
  *
- * 已被 22:41 版配置弃用：qx 的 22:36 缓存仍引用本文件，
- * 保留仅为让旧缓存通过子资源校验，当前配置不再加载它。
+ * 抓包证据（2026-12-02-213928）：
+ *   23:00:18 dsp/retrieve        ← 冷启动开屏
+ *   23:00:19 incentive/retrieve  ← 用户点「免费听时长」
+ *   23:00:21 dsp/retrieve        ← 激励流程自己再要一次
+ *   两次响应结构完全相同，只能靠时序区分。
+ *
+ * 策略：只清「5 分钟内第一次」的 dsp 调用（即冷启动开屏），后续调用原样放行。
+ * 安全：任何异常都回写原始 body，绝不返回空。
  */
 
 (function () {
   var url = $request.url || "";
+  if (url.indexOf("/luna/ads/dsp/retrieve") < 0) return $done({});
+
+  var raw = $response.body || "";
   var now = Date.now();
-  var KEY = "qishui_incentive_ts";
+  var KEY = "qishui_dsp_ts";
+  var last = 0;
 
-  function finish(o) { $done(o || {}); }
+  try { last = Number($prefs.valueForKey(KEY)) || 0; } catch (e) {}
+  try { $prefs.setValueForKey(String(now), KEY); } catch (e) {}
 
-  if (url.indexOf("/luna/advert/incentive/retrieve") >= 0) {
-    try { $prefs.setValueForKey(String(now), KEY); } catch (e) {}
-    return finish();
-  }
+  function pass() { return $done({ body: raw }); }
 
-  if (url.indexOf("/luna/ads/dsp/retrieve") < 0) return finish();
+  // 5 分钟内调过 dsp → 不是冷启动 → 放行
+  if (last > 0 && now - last < 300000) return pass();
 
   var obj;
-  try { obj = JSON.parse($response.body); } catch (e) { return finish(); }
-  if (!obj || !Array.isArray(obj.ad_launch_list)) return finish();
-
-  var last = 0;
-  try { last = Number($prefs.valueForKey(KEY)) || 0; } catch (e) {}
-  var inIncentive = last > 0 && (now - last) < 60000;
-
-  var isSplash = obj.ad_launch_list.some(function (it) {
-    var ii = (it && it.interaction_info) || {};
-    var ci = (it && it.creative_info) || {};
-    return ii.splash_interaction != null || !!ci.brand_creative_detail;
-  });
-
-  if (!isSplash || inIncentive) return finish();
+  try { obj = JSON.parse(raw); } catch (e) { return pass(); }
+  if (!obj || !Array.isArray(obj.ad_launch_list)) return pass();
 
   obj.ad_launch_list = [];
-  return finish({ body: JSON.stringify(obj) });
+  return $done({ body: JSON.stringify(obj) });
 })();
