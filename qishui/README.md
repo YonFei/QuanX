@@ -34,6 +34,12 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 3. **`/luna/me` 里的 `reward_ad_banner` 在 21.9.0 不存在**。上游那条 `del()` 一直是空操作，
    真正的入口是 `me_tab_banners.banner_list=["reward_ad"]` 和 `me_tab_banners.ads_banner`。
 
+4. **`tnc*-*.zijieapi.com` 与 `/get_domains` 不能拦**（2026-12-07 移除）。TnC 是字节全系 App
+   共用的域名调度服务，主机名完全相同，只靠 `aid` 区分业务（汽水 8478、抖音 1128）。原规则
+   只按「主机 + 路径」匹配，会把抖音的调度请求一并 reject-200；抖音拿到 200 空 body 后
+   无域名可择优、回退兜底域名并反复重试，表现为首帧慢、滑动和播放卡顿。这条对去广告零收益，
+   已连同 hostname 通配一起删掉。
+
 ## 两个版本互斥，按需切换
 
 **当前 = 关开屏版**（默认）。想换成“有开屏但能领时长”，把 conf 里这一行前面加 `;` 注释掉：
@@ -46,6 +52,7 @@ https://raw.githubusercontent.com/YonFei/QuanX/main/qishui/qishui.conf
 
 ## 变更记录
 
+- 12-07 09:30 移除 `tnc*-*.zijieapi.com` 与 `get_domains` reject（误伤抖音 aid=1128 的域名调度），规则 11 → 10 条
 - 23:26 撤回 dsp 脚本分流，定案为 10 条稳定版（开屏保留、免费听时长可用）
 - 23:12 新抓包证实激励流程自己会再调一次 dsp（间隔 2~3s），改用时序判断：只清 5 分钟内第一次调用
 - 22:41 撤回脚本方案，回到 10 条稳定版（有开屏 + 能领）

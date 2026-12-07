@@ -74,7 +74,8 @@ HOST-SUFFIX, mall.icbc.com.cn, REJECT
 HOST, ad.zijieapi.com, REJECT
 HOST, adtracker.adfunlink.com, REJECT
 HOST, init.supersonicads.com, REJECT
-HOST, is.snssdk.com, REJECT
+# is.snssdk.com 是字节设备信息/设置下发接口，抖音冷启动依赖；拦掉会致配置拉取失败并重试
+# HOST, is.snssdk.com, REJECT
 HOST, open.e.kuaishou.com, REJECT
 HOST, open.kuaishou.com, REJECT
 HOST, pagead2.googlesyndication-cn.com, REJECT
